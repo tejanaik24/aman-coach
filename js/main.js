@@ -1,4 +1,4 @@
-let header, hamburger, navMenu, navLinks;
+﻿let header, hamburger, navMenu, navLinks;
 
 function initApp() {
   header = document.querySelector('.header');
@@ -8,17 +8,27 @@ function initApp() {
 
   if (!header) return;
 
+  // Hamburger Toggle
   hamburger?.addEventListener('click', () => {
     hamburger.classList.toggle('is-active');
     navMenu.classList.toggle('is-open');
     document.body.classList.toggle('no-scroll');
   });
 
+  // Close menu on link click
   navLinks.forEach(link => {
     link.addEventListener('click', () => {
       hamburger.classList.remove('is-active');
       navMenu.classList.remove('is-open');
       document.body.classList.remove('no-scroll');
+      
+      // Page Transition Flash
+      const flash = document.createElement('div');
+      flash.className = 'page-transition-flash';
+      document.body.appendChild(flash);
+      gsap.to(flash, { opacity: 0.15, duration: 0.1, onComplete: () => {
+        gsap.to(flash, { opacity: 0, duration: 0.2, onComplete: () => flash.remove() });
+      }});
     });
   });
 
@@ -33,6 +43,8 @@ function setActiveNav() {
   navLinks.forEach(link => {
     if (link.dataset.page === page) {
       link.classList.add('active');
+    } else {
+      link.classList.remove('active');
     }
   });
 }
@@ -73,8 +85,18 @@ function initAOS() {
   document.querySelectorAll('[data-aos]').forEach(el => observer.observe(el));
 }
 
-document.addEventListener('partials-loaded', initApp);
+// Global Page Load Transition
+document.addEventListener('DOMContentLoaded', () => {
+  const overlay = document.createElement('div');
+  overlay.className = 'page-transition-overlay active';
+  document.body.appendChild(overlay);
+  
+  window.addEventListener('load', () => {
+    setTimeout(() => {
+      overlay.classList.remove('active');
+      setTimeout(() => overlay.remove(), 400);
+    }, 100);
+  });
+});
 
-if (document.querySelector('.header')) {
-  initApp();
-}
+document.addEventListener('partials-loaded', initApp);
